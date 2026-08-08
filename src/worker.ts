@@ -2,7 +2,8 @@ import { StreamableHTTPTransport } from "@hono/mcp";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { Hono } from "hono";
 import { runWithApiKey } from "./helpers/apiKeyContext.js";
-import { ALL_TOOLS, SERVER_INFO } from "./tools.js";
+import { registerTools } from "./registerTools.js";
+import { SERVER_INFO } from "./tools.js";
 
 export type Bindings = {
   /**
@@ -26,14 +27,11 @@ function createServer(apiKey: string): McpServer {
   const server = new McpServer(SERVER_INFO, {
     capabilities: {
       tools: {},
+      resources: {},
     },
   });
 
-  for (const tool of ALL_TOOLS) {
-    server.tool(tool.name, tool.description, tool.parameters, (args) =>
-      runWithApiKey(apiKey, () => tool.execute(args)),
-    );
-  }
+  registerTools(server, (tool, args) => runWithApiKey(apiKey, () => tool.execute(args)));
 
   return server;
 }

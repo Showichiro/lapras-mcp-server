@@ -1,8 +1,9 @@
-import type { TextContent } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
 import { BASE_URL } from "../constants.js";
 import { createErrorResponse } from "../helpers/createErrorResponse.js";
-import type { IMCPTool, InferZodParams } from "../types.js";
+import type { IMCPTool, InferZodParams, MCPToolResult } from "../types.js";
+import { SEARCH_JOBS_APP_URI } from "../ui/index.js";
+import { JOB_IMAGES_META_KEY } from "../ui/metaKeys.js";
 
 export const JobSearchResultSchema = z.object({
   job_description_id: z.number(),
@@ -50,6 +51,11 @@ export class SearchJobsTool implements IMCPTool {
    * Tool description
    */
   readonly description = "Search job by keyword, position, and minimum annual salary";
+
+  /**
+   * 検索結果を表示するMCP Appsのビュー
+   */
+  readonly uiResourceUri = SEARCH_JOBS_APP_URI;
 
   /**
    * Parameter definition
@@ -119,10 +125,7 @@ export class SearchJobsTool implements IMCPTool {
   /**
    * Execute function
    */
-  async execute(args: InferZodParams<typeof this.parameters>): Promise<{
-    content: TextContent[];
-    isError?: boolean;
-  }> {
+  async execute(args: InferZodParams<typeof this.parameters>): Promise<MCPToolResult> {
     const {
       keyword,
       page,
@@ -242,17 +245,46 @@ export class SearchJobsTool implements IMCPTool {
         };
       });
 
-      const content: TextContent[] = [
-        {
-          type: "text",
-          text: JSON.stringify({ ...data, job_descriptions: cleanedJobs }, null, 2),
-        },
-      ];
+      const payload = { ...data, job_descriptions: cleanedJobs };
 
-      return { content };
+      return {
+        content: [
+          {
+            type: "text",
+            text: JSON.stringify(payload, null, 2),
+          },
+        ],
+        structuredContent: payload,
+        _meta: { [JOB_IMAGES_META_KEY]: collectJobImages(data.job_descriptions) },
+      };
     } catch (error) {
       console.error(error);
       return createErrorResponse(error, "求人情報の取得に失敗しました");
     }
   }
+}
+
+/**
+ * ビューで使う画像URLを求人IDごとにまとめる。
+ * 署名付きURLは1本600文字を超えるため、モデルに渡すレスポンス本体ではなく
+ * `_meta` に載せてビューだけに届ける。
+ */
+function collectJobImages(
+  jobs: JobSearchResult[],
+): Record<string, { logo?: string; thumbnail?: string }> {
+  const images: Record<string, { logo?: string; thumbnail?: string }> = {};
+
+  for (const job of jobs) {
+    const logo = job.company.logo_image_url;
+    const thumbnail = job.service_image_thumbnail_url ?? job.service_image_url;
+    if (!logo && !thumbnail) {
+      continue;
+    }
+    images[String(job.job_description_id)] = {
+      ...(logo ? { logo } : {}),
+      ...(thumbnail ? { thumbnail } : {}),
+    };
+  }
+
+  return images;
 }

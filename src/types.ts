@@ -8,6 +8,21 @@ export type InferZodParams<T extends Record<string, z.ZodType>> = {
   [K in keyof T]: z.infer<T[K]>;
 };
 
+/**
+ * ツールの実行結果
+ */
+export interface MCPToolResult {
+  // CallToolResultは追加フィールドを許すpassthrough型なので、同じ形にしておく
+  [key: string]: unknown;
+  /** モデルに渡るテキスト表現 */
+  content: TextContent[];
+  /** ビューの描画用データ。MCP Appsではモデルのコンテキストに載らない */
+  structuredContent?: Record<string, unknown>;
+  /** モデルにもビューの描画にも使わない付随データ */
+  _meta?: Record<string, unknown>;
+  isError?: boolean;
+}
+
 export interface IMCPTool<TParams extends Record<string, z.ZodType> = Record<string, z.ZodType>> {
   /**
    * ツール名
@@ -25,12 +40,15 @@ export interface IMCPTool<TParams extends Record<string, z.ZodType> = Record<str
   readonly parameters: TParams;
 
   /**
+   * 結果を表示するMCP AppsビューのURI。
+   * 指定するとアプリツールとして登録され、対応ホストがビューを描画する。
+   */
+  readonly uiResourceUri?: string;
+
+  /**
    * ツールを実行する
    * @param args パラメータ
    * @returns 実行結果
    */
-  execute(args: InferZodParams<TParams>): Promise<{
-    content: TextContent[];
-    isError?: boolean;
-  }>;
+  execute(args: InferZodParams<TParams>): Promise<MCPToolResult>;
 }

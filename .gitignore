@@ -3,6 +3,9 @@ node_modules/
 
 # Build output
 dist/
+ui/dist/
+# `npm run build:ui` がviteの出力から生成する
+src/ui/generated/
 
 # Environment variables
 .env

@@ -1,0 +1,323 @@
+/*
+ * ホストが `ui/notifications/host-context-changed` で流し込むCSS変数を第一候補にし、
+ * 変数を提供しないホスト向けのフォールバック値を第二引数に置く。
+ */
+:root {
+  color-scheme: light dark;
+
+  --bg: var(--color-background-primary, #ffffff);
+  --bg-card: var(--color-background-secondary, #f7f8fa);
+  --bg-chip: var(--color-background-tertiary, #eceef2);
+  --fg: var(--color-text-primary, #17181c);
+  --fg-muted: var(--color-text-secondary, #5c6070);
+  --fg-subtle: var(--color-text-tertiary, #868b9c);
+  --border: var(--color-border-primary, #dcdfe6);
+  --ring: var(--color-ring-primary, #3b82f6);
+  --danger-bg: var(--color-background-danger, #fdecec);
+  --danger-fg: var(--color-text-danger, #b42318);
+  --radius: var(--border-radius-md, 10px);
+  --radius-sm: var(--border-radius-sm, 6px);
+  --radius-full: var(--border-radius-full, 999px);
+  --font: var(--font-sans, system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif);
+}
+
+/*
+ * ダークのフォールバック。
+ * ホストは applyDocumentTheme で `data-theme` を立てるが、テーマを伝えてこない
+ * ホストもあるので prefers-color-scheme も見る。明示指定があればそちらを優先する。
+ * 2つのブロックは中身を同じに保つこと。
+ */
+:root[data-theme="dark"] {
+  --bg: var(--color-background-primary, #17181c);
+  --bg-card: var(--color-background-secondary, #212329);
+  --bg-chip: var(--color-background-tertiary, #2c2f37);
+  --fg: var(--color-text-primary, #f2f3f5);
+  --fg-muted: var(--color-text-secondary, #a8adbb);
+  --fg-subtle: var(--color-text-tertiary, #7d8393);
+  --border: var(--color-border-primary, #3a3d47);
+  --danger-bg: var(--color-background-danger, #3a1d1b);
+  --danger-fg: var(--color-text-danger, #f8a29b);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: var(--color-background-primary, #17181c);
+    --bg-card: var(--color-background-secondary, #212329);
+    --bg-chip: var(--color-background-tertiary, #2c2f37);
+    --fg: var(--color-text-primary, #f2f3f5);
+    --fg-muted: var(--color-text-secondary, #a8adbb);
+    --fg-subtle: var(--color-text-tertiary, #7d8393);
+    --border: var(--color-border-primary, #3a3d47);
+    --danger-bg: var(--color-background-danger, #3a1d1b);
+    --danger-fg: var(--color-text-danger, #f8a29b);
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font);
+  font-size: var(--font-text-md-size, 14px);
+  line-height: var(--font-text-md-line-height, 1.6);
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+.card:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px;
+}
+
+/* ツールバー */
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  justify-content: space-between;
+}
+
+.summary {
+  color: var(--fg-muted);
+  font-size: var(--font-text-sm-size, 12px);
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.controls input,
+.controls select {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--fg);
+  font: inherit;
+  font-size: var(--font-text-sm-size, 12px);
+  padding: 6px 10px;
+}
+
+.controls input {
+  min-width: 180px;
+}
+
+/* 求人カード */
+
+.jobs {
+  display: grid;
+  gap: 10px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  display: grid;
+  gap: 12px;
+  grid-template-columns: 116px 1fr;
+  overflow: hidden;
+  padding: 12px;
+  text-align: left;
+  transition: border-color 0.12s ease;
+  width: 100%;
+}
+
+.card:hover {
+  border-color: var(--ring);
+}
+
+.card.no-thumb {
+  grid-template-columns: 1fr;
+}
+
+.thumb {
+  aspect-ratio: 4 / 3;
+  background: var(--bg-chip);
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+  width: 116px;
+}
+
+.card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.company {
+  align-items: center;
+  color: var(--fg-muted);
+  display: flex;
+  font-size: var(--font-text-sm-size, 12px);
+  gap: 6px;
+}
+
+.logo {
+  background: var(--bg-chip);
+  border-radius: var(--radius-sm);
+  height: 18px;
+  object-fit: contain;
+  width: 18px;
+}
+
+.title {
+  font-size: var(--font-text-lg-size, 15px);
+  font-weight: var(--font-weight-semibold, 600);
+  line-height: 1.4;
+  margin: 0;
+}
+
+.title-btn {
+  background: none;
+  border: none;
+  color: inherit;
+  display: -webkit-box;
+  font: inherit;
+  overflow: hidden;
+  padding: 0;
+  text-align: left;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.title-btn:hover {
+  color: var(--ring);
+  text-decoration: underline;
+}
+
+.facts {
+  color: var(--fg-muted);
+  display: flex;
+  flex-wrap: wrap;
+  font-size: var(--font-text-sm-size, 12px);
+  gap: 4px 12px;
+  margin: 0;
+}
+
+.fact {
+  align-items: baseline;
+  display: flex;
+  gap: 4px;
+}
+
+.fact-label {
+  color: var(--fg-subtle);
+}
+
+.fact-value {
+  color: var(--fg);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.chip {
+  background: var(--bg-chip);
+  border-radius: var(--radius-full);
+  color: var(--fg-muted);
+  font-size: var(--font-text-xs-size, 11px);
+  padding: 1px 8px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.actions button {
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  color: var(--fg);
+  font-size: var(--font-text-sm-size, 12px);
+  padding: 4px 12px;
+}
+
+.actions button:hover {
+  border-color: var(--ring);
+  color: var(--ring);
+}
+
+.updated {
+  color: var(--fg-subtle);
+  font-size: var(--font-text-xs-size, 11px);
+}
+
+/* ページャーと状態表示 */
+
+.pager {
+  align-items: center;
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+
+.pager button {
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--fg);
+  padding: 4px 14px;
+}
+
+.pager button:disabled {
+  color: var(--fg-subtle);
+  cursor: default;
+  opacity: 0.5;
+}
+
+.pager-position {
+  color: var(--fg-muted);
+  font-size: var(--font-text-sm-size, 12px);
+}
+
+.notice {
+  border-radius: var(--radius);
+  color: var(--fg-muted);
+  padding: 24px 12px;
+  text-align: center;
+}
+
+.notice.error {
+  background: var(--danger-bg);
+  color: var(--danger-fg);
+}
+
+.app[data-busy="true"] .jobs {
+  opacity: 0.5;
+}

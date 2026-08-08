@@ -18,13 +18,16 @@
     "test": "vitest",
     "test:ci": "vitest run",
     "test:coverage": "vitest run --coverage",
-    "build": "rm -rf dist && tsc && chmod +x dist/index.js",
+    "build:ui": "vite build && node scripts/embed-ui.mjs",
+    "build": "npm run build:ui && rm -rf dist && tsc && chmod +x dist/index.js",
     "prepare": "npm run build",
     "dev": "tsc --watch",
-    "lint": "biome check ./src",
-    "lint:fix": "biome check --write ./src",
+    "dev:ui": "vite build --watch",
+    "lint": "biome check ./src ./ui/src ./scripts",
+    "lint:fix": "biome check --write ./src ./ui/src ./scripts",
     "dev:worker": "wrangler dev",
     "deploy": "wrangler deploy",
+    "typecheck:ui": "tsc --noEmit -p ui/tsconfig.json",
     "typecheck:worker": "tsc --noEmit -p tsconfig.worker.json"
   },
   "keywords": [
@@ -37,6 +40,7 @@
   "description": "MCP server for lapras.com",
   "dependencies": {
     "@hono/mcp": "^0.3.1",
+    "@modelcontextprotocol/ext-apps": "^1.7.5",
     "@modelcontextprotocol/sdk": "^1.30.0",
     "hono": "^4.13.1",
     "zod": "^3.25.76"
@@ -44,10 +48,12 @@
   "devDependencies": {
     "@biomejs/biome": "1.9.4",
     "@cloudflare/workers-types": "^5.20260808.1",
-    "@types/node": "^22.14.0",
+    "@types/node": "^24.13.3",
     "@vitest/ui": "^3.1.1",
     "lefthook": "^1.11.6",
     "typescript": "^5.8.2",
+    "vite": "^6.4.3",
+    "vite-plugin-singlefile": "^2.3.3",
     "vitest": "^3.1.1",
     "wrangler": "^4.120.0"
   }

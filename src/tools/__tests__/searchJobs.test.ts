@@ -258,6 +258,80 @@ describe("SearchJobsTool", () => {
     expect(parsedContent.job_descriptions[0].job_description_id).toBe(123);
     expect(parsedContent.job_descriptions[0].title).toBe("エンジニア募集");
     expect(parsedContent.job_descriptions[0].company.name).toBe("LAPRAS Inc.");
+
+    // ビュー向けのstructuredContentもテキストと同じ内容にする
+    expect(result.structuredContent).toEqual(parsedContent);
+
+    // 画像URLは_metaにだけ載せてモデルのコンテキストから外す
+    expect(result._meta?.["lapras.com/job-images"]).toEqual({
+      "123": {
+        logo: "https://example.com/logo.jpg",
+        thumbnail: "https://example.com/thumbnail.jpg",
+      },
+    });
+  });
+
+  it("画像がない求人は_metaに含めない", async () => {
+    const mockApiResponse = {
+      job_descriptions: [
+        {
+          job_description_id: 123,
+          company_id: 456,
+          title: "エンジニア募集",
+          created_at: 1234567890,
+          updated_at: 1234567890,
+          company: { name: "LAPRAS Inc." },
+          work_location_prefecture: ["東京都"],
+          url: "https://example.com/job/123",
+        },
+      ],
+      total_count: 1,
+      current_page: 1,
+      per_page: 20,
+      total_pages: 1,
+    };
+
+    mockFetch.mockResolvedValueOnce({
+      ok: true,
+      json: () => Promise.resolve(mockApiResponse),
+    });
+
+    const result = await tool.execute({} as any);
+
+    expect(result._meta?.["lapras.com/job-images"]).toEqual({});
+  });
+
+  it("サムネイルがなければ元画像をビューに渡す", async () => {
+    const mockApiResponse = {
+      job_descriptions: [
+        {
+          job_description_id: 123,
+          company_id: 456,
+          title: "エンジニア募集",
+          created_at: 1234567890,
+          updated_at: 1234567890,
+          service_image_url: "https://example.com/image.jpg",
+          company: { name: "LAPRAS Inc." },
+          work_location_prefecture: ["東京都"],
+          url: "https://example.com/job/123",
+        },
+      ],
+      total_count: 1,
+      current_page: 1,
+      per_page: 20,
+      total_pages: 1,
+    };
+
+    mockFetch.mockResolvedValueOnce({
+      ok: true,
+      json: () => Promise.resolve(mockApiResponse),
+    });
+
+    const result = await tool.execute({} as any);
+
+    expect(result._meta?.["lapras.com/job-images"]).toEqual({
+      "123": { thumbnail: "https://example.com/image.jpg" },
+    });
   });
 
   it("不正なAPIレスポンスの場合はエラーを返す", async () => {
