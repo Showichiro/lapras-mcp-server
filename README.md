@@ -144,6 +144,31 @@ mcp.jsonに直接書く場合:
 > 複数人で共有する場合はSecretを設定せず、各自にヘッダーでキーを渡させる運用を推奨します。
 
 
+## Interactive UI (MCP Apps)
+
+`search_jobs` の検索結果は、[MCP Apps](https://modelcontextprotocol.io/docs/extensions/apps) に対応したホスト（Claude、Claude Desktop、VS Code GitHub Copilot など）では会話の中に求人一覧のビューとして表示されます。
+
+- 求人カード（企業ロゴ・サムネイル・年収・勤務地・タグ）の一覧表示
+- 検索結果内のフリーワード絞り込み
+- 並び替えとページ送り（ホスト経由で `search_jobs` を呼び直す）
+- 「LAPRASで開く」で求人ページを開く、「この求人について聞く」でAIに詳細を質問する
+
+MCP Appsに未対応のホストではこれまで通りテキストのJSONだけが返るため、動作は変わりません。
+
+ビューはホストのサンドボックスiframeで動作します。画像の読み込み元は `media.scout.lapras.com` のみをCSPで許可しています。
+
+### ビューの開発
+
+ビューのソースは `ui/` にあります。viteで単一HTMLにバンドルし、`src/ui/generated/` にTSモジュールとして埋め込んでからサーバーのビルドに含めます（Cloudflare Workersにはファイルシステムがないため、実行時にHTMLを読み込む方式は使えません）。
+
+```
+npm run build:ui       # ビューをビルドして src/ui/generated/ を生成
+npm run dev:ui         # ビューの変更を監視してビルド
+npm run typecheck:ui   # ビューの型チェック
+```
+
+`npm run build`（`npm install` 時の `prepare` からも実行される）が `build:ui` を含むので、通常は個別に実行する必要はありません。
+
 ## General notes
 > [!WARNING]
 > AIがMCPサーバー経由でLAPRASから取得した情報(個人情報等を含む)は、ご利用中のAIモデルに送信され、解釈・処理が行われます。
