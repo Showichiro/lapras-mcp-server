@@ -1,12 +1,5 @@
-import fetch from "node-fetch";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { GetJobDetailTool } from "../getJobDetail.js";
-
-vi.mock("node-fetch", () => {
-  return {
-    default: vi.fn(),
-  };
-});
 
 describe("GetJobDetailTool", () => {
   let tool: GetJobDetailTool;
@@ -14,12 +7,14 @@ describe("GetJobDetailTool", () => {
 
   beforeEach(() => {
     tool = new GetJobDetailTool();
-    mockFetch = fetch as unknown as ReturnType<typeof vi.fn>;
+    mockFetch = vi.fn();
+    vi.stubGlobal("fetch", mockFetch);
     vi.clearAllMocks();
   });
 
   afterEach(() => {
     vi.resetAllMocks();
+    vi.unstubAllGlobals();
   });
 
   it("jobIdが空の場合はエラーを返す", async () => {

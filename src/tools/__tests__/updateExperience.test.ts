@@ -1,12 +1,5 @@
-import fetch from "node-fetch";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { UpdateExperienceTool } from "../updateExperience.js";
-
-vi.mock("node-fetch", () => {
-  return {
-    default: vi.fn(),
-  };
-});
 
 describe("UpdateExperienceTool", () => {
   let tool: UpdateExperienceTool;
@@ -15,13 +8,15 @@ describe("UpdateExperienceTool", () => {
 
   beforeEach(() => {
     tool = new UpdateExperienceTool();
-    mockFetch = fetch as unknown as ReturnType<typeof vi.fn>;
+    mockFetch = vi.fn();
+    vi.stubGlobal("fetch", mockFetch);
     process.env = { ...originalEnv, LAPRAS_API_KEY: "test-api-key" };
     vi.clearAllMocks();
   });
 
   afterEach(() => {
     vi.resetAllMocks();
+    vi.unstubAllGlobals();
     process.env = originalEnv;
   });
 

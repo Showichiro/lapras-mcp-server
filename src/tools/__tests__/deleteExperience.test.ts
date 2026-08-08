@@ -1,12 +1,5 @@
-import fetch from "node-fetch";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DeleteExperienceTool } from "../deleteExperience.js";
-
-vi.mock("node-fetch", () => {
-  return {
-    default: vi.fn(),
-  };
-});
 
 describe("DeleteExperienceTool", () => {
   let tool: DeleteExperienceTool;
@@ -15,13 +8,15 @@ describe("DeleteExperienceTool", () => {
 
   beforeEach(() => {
     tool = new DeleteExperienceTool();
-    mockFetch = fetch as unknown as ReturnType<typeof vi.fn>;
+    mockFetch = vi.fn();
+    vi.stubGlobal("fetch", mockFetch);
     process.env = { ...originalEnv, LAPRAS_API_KEY: "test-api-key" };
     vi.clearAllMocks();
   });
 
   afterEach(() => {
     vi.resetAllMocks();
+    vi.unstubAllGlobals();
     process.env = originalEnv;
   });
 

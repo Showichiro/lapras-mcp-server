@@ -7,6 +7,10 @@ dist/
 # Environment variables
 .env
 .env.local
+.dev.vars
+
+# Cloudflare Workers
+.wrangler/
 
 # Log files
 logs/

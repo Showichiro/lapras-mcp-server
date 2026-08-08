@@ -1,12 +1,5 @@
-import fetch from "node-fetch";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SearchJobsTool } from "../searchJobs.js";
-
-vi.mock("node-fetch", () => {
-  return {
-    default: vi.fn(),
-  };
-});
 
 describe("SearchJobsTool", () => {
   let tool: SearchJobsTool;
@@ -14,12 +7,14 @@ describe("SearchJobsTool", () => {
 
   beforeEach(() => {
     tool = new SearchJobsTool();
-    mockFetch = fetch as unknown as ReturnType<typeof vi.fn>;
+    mockFetch = vi.fn();
+    vi.stubGlobal("fetch", mockFetch);
     vi.clearAllMocks();
   });
 
   afterEach(() => {
     vi.resetAllMocks();
+    vi.unstubAllGlobals();
   });
 
   it("基本的なパラメータで正常にAPIリクエストを実行できる", async () => {

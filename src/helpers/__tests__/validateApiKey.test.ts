@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { runWithApiKey } from "../apiKeyContext.js";
 import { validateApiKey } from "../validateApiKey.js";
 
 describe("validateApiKey", () => {
@@ -39,6 +40,33 @@ describe("validateApiKey", () => {
     expect(result.isInvalid).toBe(false);
     if (!result.isInvalid) {
       expect(result.apiKey).toBe(testApiKey.trim());
+    }
+  });
+
+  it("リクエストスコープのAPIキーが環境変数より優先される", () => {
+    process.env.LAPRAS_API_KEY = "env-api-key";
+    const result = runWithApiKey("scoped-api-key", () => validateApiKey());
+    expect(result.isInvalid).toBe(false);
+    if (!result.isInvalid) {
+      expect(result.apiKey).toBe("scoped-api-key");
+    }
+  });
+
+  it("リクエストスコープのAPIキーが空の場合、環境変数にフォールバックせずエラーを返す", () => {
+    process.env.LAPRAS_API_KEY = "env-api-key";
+    const result = runWithApiKey("", () => validateApiKey());
+    expect(result.isInvalid).toBe(true);
+  });
+
+  it("リクエストスコープのAPIキーは非同期処理を跨いで維持される", async () => {
+    process.env.LAPRAS_API_KEY = undefined;
+    const result = await runWithApiKey("scoped-api-key", async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      return validateApiKey();
+    });
+    expect(result.isInvalid).toBe(false);
+    if (!result.isInvalid) {
+      expect(result.apiKey).toBe("scoped-api-key");
     }
   });
 });

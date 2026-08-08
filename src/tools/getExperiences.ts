@@ -1,5 +1,4 @@
 import type { TextContent } from "@modelcontextprotocol/sdk/types.js";
-import fetch from "node-fetch";
 import { BASE_URL } from "../constants.js";
 import { createErrorResponse } from "../helpers/createErrorResponse.js";
 import { validateApiKey } from "../helpers/validateApiKey.js";

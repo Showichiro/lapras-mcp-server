@@ -5,7 +5,12 @@ https://lapras.com 公式のMCP Server
 [![npm version](https://img.shields.io/npm/v/@lapras-inc/lapras-mcp-server.svg)](https://www.npmjs.com/package/@lapras-inc/lapras-mcp-server)
 [![npm downloads](https://img.shields.io/npm/dt/@lapras-inc/lapras-mcp-server.svg)](https://www.npmjs.com/package/@lapras-inc/lapras-mcp-server)
 [![Docker Pulls](https://img.shields.io/docker/pulls/laprascom/lapras-mcp-server)](https://hub.docker.com/r/laprascom/lapras-mcp-server)
-[![CI Status](https://img.shields.io/github/actions/workflow/status/lapras-inc/lapras-mcp-server/ci.yml?branch=main)](https://github.com/lapras-inc/lapras-mcp-server/actions)
+[![CI Status](https://img.shields.io/github/actions/workflow/status/Showichiro/lapras-mcp-server/ci.yml?branch=main)](https://github.com/Showichiro/lapras-mcp-server/actions)
+
+> [!NOTE]
+> これは [lapras-inc/lapras-mcp-server](https://github.com/lapras-inc/lapras-mcp-server) のフォークです。
+> 本家のstdio接続に加えて、Cloudflare WorkersにデプロイしてStreamable HTTPで接続する経路を追加しています。
+> ツールの実装と挙動は本家と同じです。詳細は [Cloudflare Workers](#cloudflare-workers) を参照してください。
 
 
 ##  Setup
@@ -88,6 +93,55 @@ GoogleのGemini CLIで利用する場合、上記の「**npx**」セクション
 > [mcpServers.lapras.env]
 > LAPRAS_API_KEY = "<YOUR_LAPRAS_API_KEY>"
 > ```
+
+
+### Cloudflare Workers
+
+このフォークでは、stdioの代わりにCloudflare Workers上のStreamable HTTPエンドポイントとして動かせます。
+
+全ツールが `lapras.com` のHTTP APIを呼ぶだけでリクエストを跨いで保持する状態がないため、Durable Objectを使わないステートレス構成です。リクエストごとにMCPサーバーごと作り捨てます。
+
+#### デプロイ
+
+```
+npm install
+npx wrangler deploy
+```
+
+`wrangler dev` でローカル起動して `http://127.0.0.1:8787/mcp` に繋ぐこともできます。
+
+#### 接続
+
+APIキーは `x-lapras-api-key` ヘッダーで渡します。Worker側には保存されず、そのままLAPRAS APIへ中継されるだけなので、複数人が別々のキーで同じエンドポイントを共有できます。
+
+```
+claude mcp add --transport http lapras https://<your-worker>.workers.dev/mcp \
+  --header "x-lapras-api-key: <YOUR_LAPRAS_API_KEY>"
+```
+
+mcp.jsonに直接書く場合:
+
+```
+{
+  "mcpServers": {
+    "lapras": {
+      "type": "http",
+      "url": "https://<your-worker>.workers.dev/mcp",
+      "headers": {
+        "x-lapras-api-key": "<YOUR_LAPRAS_API_KEY>"
+      }
+    }
+  }
+}
+```
+
+`search_jobs` と `get_job_detail` は公開エンドポイントを叩くためAPIキーなしでも動きます。それ以外のツールはキーがないとエラーを返します。
+
+> [!WARNING]
+> Worker Secretに `LAPRAS_API_KEY` を設定すると、ヘッダーが無いリクエストの既定値として使われます。
+> この場合はURLを知っている全員がそのアカウントの職歴を更新・削除できるため、
+> Cloudflare Accessなどのアクセス制御を必ず前段に置いてください。
+> 複数人で共有する場合はSecretを設定せず、各自にヘッダーでキーを渡させる運用を推奨します。
 
 
 ## General notes

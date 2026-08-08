@@ -1,0 +1,11 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "lapras-mcp-server",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-08-01",
+  // AsyncLocalStorage（リクエストスコープのAPIキー保持）に必要
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": {
+    "enabled": true
+  }
+}

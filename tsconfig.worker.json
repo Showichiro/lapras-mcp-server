@@ -1,0 +1,13 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    // nodejs_compat有効時のnode:async_hooksを解決するため@types/nodeも読む。
+    // 両者のグローバル定義は重複するが、skipLibCheckで抑制される。
+    "types": ["@cloudflare/workers-types", "node"],
+    "noEmit": true
+  },
+  "include": ["src/**/*"],
+  "exclude": ["node_modules", "src/**/__tests__/**"]
+}
